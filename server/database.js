@@ -18,9 +18,7 @@ export async function initDatabase() {
 
   pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    ssl: process.env.NODE_ENV === "production"
-      ? { rejectUnauthorized: false }
-      : false,
+    ssl: false,
     max: 50,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 2000,
@@ -404,8 +402,10 @@ export async function initDatabase() {
         SET task_id = 'TSK-' || LPAD((FLOOR(RANDOM() * 90000) + 10000)::TEXT, 5, '0')
         WHERE task_id IS NULL
       `);
-      await client.query('ALTER TABLE documents ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT false');
-      await client.query('ALTER TABLE documents ADD COLUMN IF NOT EXISTS category TEXT');
+      // NOTE: 'documents' table not created in this schema (mock interview app)
+      // These ALTER statements are disabled for fresh installs
+      // await client.query('ALTER TABLE documents ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT false');
+      // await client.query('ALTER TABLE documents ADD COLUMN IF NOT EXISTS category TEXT');
       await client.query('ALTER TABLE tickets ADD COLUMN IF NOT EXISTS category TEXT');
 
       // Avatar DB Storage Support
